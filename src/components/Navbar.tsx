@@ -34,11 +34,13 @@ export function Navbar() {
               <User className="h-5 w-5" />
             </Button>
           </Link>
-          {/* Create Post Button (Placeholder for now) */}
-          <Button variant="default" size="sm" className="gap-2">
-            <PenSquare className="h-4 w-4" />
-            Post
-          </Button>
+          {/* Create Post Button redirects to Feed where creation exists */}
+          <Link href="/">
+            <Button variant="default" size="sm" className="gap-2">
+              <PenSquare className="h-4 w-4" />
+              Post
+            </Button>
+          </Link>
           <Button variant="ghost" size="icon" onClick={handleLogout}>
             <LogOut className="h-5 w-5" />
           </Button>

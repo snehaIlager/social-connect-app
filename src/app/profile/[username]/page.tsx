@@ -15,6 +15,8 @@ export default function ProfilePage() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isOwnProfile, setIsOwnProfile] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
+  const [followingCount, setFollowingCount] = useState(0);
+  const [followerCount, setFollowerCount] = useState(0);
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
@@ -59,6 +61,20 @@ export default function ProfilePage() {
              .single();
            if (follow) setIsFollowing(true);
         }
+
+        // Fetch Follower & Following counts
+        const { count: followers } = await supabase
+          .from("follows")
+          .select("*", { count: 'exact', head: true })
+          .eq("following_id", profileData.id);
+          
+        const { count: following } = await supabase
+          .from("follows")
+          .select("*", { count: 'exact', head: true })
+          .eq("follower_id", profileData.id);
+          
+        setFollowerCount(followers || 0);
+        setFollowingCount(following || 0);
 
         // Fetch user posts
         const postsRes = await fetch(`/api/posts?userId=${profileData.id}`);
@@ -148,11 +164,12 @@ export default function ProfilePage() {
               <span>{profile.posts_count || 0}</span>
               <span className="text-gray-500 font-normal">Posts</span>
            </div>
-           {/* Approximate followers/following if denormalized fields don't exist */}
            <div className="flex gap-1 items-center font-semibold">
+              <span>{followerCount}</span>
               <span className="text-gray-500 font-normal">Followers</span>
            </div>
            <div className="flex gap-1 items-center font-semibold">
+              <span>{followingCount}</span>
               <span className="text-gray-500 font-normal">Following</span>
            </div>
         </div>

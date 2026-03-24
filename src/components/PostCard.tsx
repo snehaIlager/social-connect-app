@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Heart, MessageSquare, Send } from "lucide-react";
+import { Heart, MessageSquare, Send, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 export function PostCard({ post, currentUserId }: { post: any, currentUserId: string | null }) {
@@ -69,6 +69,18 @@ export function PostCard({ post, currentUserId }: { post: any, currentUserId: st
     }
   };
 
+  const handleDelete = async () => {
+    if (!confirm("Are you sure you want to delete this post?")) return;
+    try {
+      const res = await fetch(`/api/posts/${post.id}`, { method: "DELETE" });
+      if (res.ok) {
+        window.location.reload();
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   return (
     <Card className="w-full">
       <CardContent className="pt-6">
@@ -94,15 +106,23 @@ export function PostCard({ post, currentUserId }: { post: any, currentUserId: st
               </div>
             )}
 
-            <div className="mt-4 flex gap-6 text-gray-500">
-               <button onClick={handleLike} className={`flex items-center gap-2 transition-colors ${isLiked ? 'text-red-500' : 'hover:text-red-500'}`}>
-                  <Heart className={`h-5 w-5 ${isLiked ? 'fill-current' : ''}`} />
-                  <span className="text-sm font-medium">{likes}</span>
-               </button>
-               <button onClick={loadComments} className="flex items-center gap-2 hover:text-blue-500 transition-colors">
-                  <MessageSquare className="h-5 w-5" />
-                  <span className="text-sm font-medium">{commentCount}</span>
-               </button>
+            <div className="mt-4 flex justify-between items-center text-gray-500">
+               <div className="flex gap-6">
+                 <button onClick={handleLike} className={`flex items-center gap-2 transition-colors ${isLiked ? 'text-red-500' : 'hover:text-red-500'}`}>
+                    <Heart className={`h-5 w-5 ${isLiked ? 'fill-current' : ''}`} />
+                    <span className="text-sm font-medium">{likes}</span>
+                 </button>
+                 <button onClick={loadComments} className="flex items-center gap-2 hover:text-blue-500 transition-colors">
+                    <MessageSquare className="h-5 w-5" />
+                    <span className="text-sm font-medium">{commentCount}</span>
+                 </button>
+               </div>
+               
+               {currentUserId === post.author.id && (
+                 <button onClick={handleDelete} className="hover:text-red-500 transition-colors" title="Delete post">
+                   <Trash2 className="h-5 w-5" />
+                 </button>
+               )}
             </div>
             
             {showComments && (
